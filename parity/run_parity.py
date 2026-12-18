@@ -89,7 +89,6 @@ def diff(legacy, unified):
             for f in a:
                 if a[f] != b[f]:
                     out.append((f"events.{f}", f"#{i + 1} {a[f]}", f"#{i + 1} {b[f]}"))
-                    break
     return out
 
 
