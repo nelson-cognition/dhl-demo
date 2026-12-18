@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "id": "VR-87",
+    "reason": "Domestic shipment of 20-30 kg: the fuel surcharge is 12.60 x 7.5 % = 0.945, exactly half a cent. venipak-rates calculates it in floating point and rounds it down to 0.94 (known defect VR-87); dhl-rating-service rounds it half up to 0.95, as the price list terms say. Fuel surcharge and total are one cent higher.",
+    "fields": [
+      "fuelCents",
+      "totalCents"
+    ],
+    "records": [
+      "VS26410137",
+      "VS26410291",
+      "VS26410310",
+      "VS26410387",
+      "VS26410402",
+      "VS26410433",
+      "VS26410466"
+    ]
+  }
+]
