@@ -4,3 +4,5 @@ target/
 .vscode/
 .DS_Store
 parity/report/
+__pycache__/
+*.pyc
