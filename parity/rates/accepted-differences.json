@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": "VR-87",
+    "reason": "For domestic shipments billed above 20 kg and up to 30 kg, 7.5% of the EUR 12.60 base price is EUR 0.945. The Python service rounds it down to EUR 0.94 (VR-87); the tariff terms require rounding half up to EUR 0.95, raising the total by EUR 0.01.",
+    "fields": ["fuelCents", "totalCents"],
+    "records": [
+      "VS26410137",
+      "VS26410291",
+      "VS26410310",
+      "VS26410387",
+      "VS26410402",
+      "VS26410433",
+      "VS26410466"
+    ]
+  }
+]
