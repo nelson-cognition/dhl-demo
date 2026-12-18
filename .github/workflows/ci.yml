@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+      - name: dhl-tracking-service tests
+        working-directory: dhl-tracking-service
+        run: ./mvnw -B verify
+      - name: venipak-tracking tests
+        working-directory: venipak-tracking
+        run: php tests/run.php
+
+  parity:
+    # Informational until Venipak tracking is migrated (ECOM-4127); then make it required.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+      - name: Replay recorded Venipak parcels through both services
+        run: python3 parity/run_parity.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parity-report
+          path: parity/report/
