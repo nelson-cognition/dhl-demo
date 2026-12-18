@@ -110,11 +110,18 @@ def replay(parcels, legacy_url, unified_url):
     return results
 
 
+def is_accepted(result, accepted):
+    """A parcel's differences are accepted only if every differing field is covered by its entry."""
+    pack_no, _, _, diffs = result
+    entry = accepted.get(pack_no)
+    return entry is not None and all(field in entry["fields"] for field, _, _ in diffs)
+
+
 def write_report(results, accepted, path):
     total = len(results)
     differing = [r for r in results if r[3]]
-    explained = [r for r in differing if r[0] in accepted]
-    unexplained = [r for r in differing if r[0] not in accepted]
+    explained = [r for r in differing if is_accepted(r, accepted)]
+    unexplained = [r for r in differing if not is_accepted(r, accepted)]
     identical = total - len(differing)
     e = lambda v: html.escape("" if v is None else json.dumps(v) if isinstance(v, bool) else str(v))
 
