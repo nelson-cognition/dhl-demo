@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "id": "VT-212",
+    "reason": "Courier double-scanned 'not at home' (two 51 scans 20 seconds apart). The legacy service counts two failed deliveries and sends the parcel back to the sender after one real visit; the unified service counts one delivery attempt (scans within 5 minutes), so the parcel stays in delivery.",
+    "fields": ["status", "deliveryAttempts", "returnToSender"],
+    "parcels": ["V10687E0500499", "V10962E0500498"]
+  },
+  {
+    "id": "VT-212",
+    "reason": "Courier double-scanned 'not at home' (two 51 scans 30 seconds apart) before the parcel was delivered the next day. The legacy service counts two failed deliveries; the unified service counts one delivery attempt (scans within 5 minutes).",
+    "fields": ["deliveryAttempts"],
+    "parcels": ["V10877E0500500"]
+  }
+]

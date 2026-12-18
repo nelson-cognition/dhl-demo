@@ -32,7 +32,7 @@ public class TrackingService {
         if (feed == null) {
             throw new UnsupportedNetworkException(network);
         }
-        return rules.resolve(feed.network(), reference, feed.read(rawScans));
+        return rules.resolve(feed.network(), reference, feed.read(rawScans), feed.policy());
     }
 
     public static class UnsupportedNetworkException extends RuntimeException {

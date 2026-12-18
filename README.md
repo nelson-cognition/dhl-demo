@@ -35,8 +35,9 @@ Requires JDK 17, PHP 8 and Python 3.
 python3 parity/run_parity.py                 # starts both services, replays, writes parity/report/index.html
 ```
 
-Before the migration the parity run fails for all 500 parcels, because the DHL service has no Venipak
-network yet. The migration is done when the report passes.
+Venipak tracking has been migrated (ECOM-4127): the DHL service tracks Venipak parcels at
+`POST /api/tracking/VENIPAK/{pack_no}`, with Venipak's own return and locker promises. The parity run passes;
+the only accepted differences are the parcels hit by defect VT-212, which was not carried over.
 
 ## Parity report
 
