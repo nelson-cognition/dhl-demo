@@ -248,17 +248,19 @@ Commit {e(summary["commit"])}. Generated {summary["generatedAt"]}.</p>
     return summary
 
 
-def start_services(legacy_port, unified_port, log_dir):
+def start_services(legacy_port, unified_port, log_dir, processes):
+    """Start both services, adding each to processes as it starts so the caller can stop them on failure."""
     print("Building dhl-tracking-service ...")
     subprocess.run(["./mvnw", "-q", "-B", "-DskipTests", "package"], cwd=ROOT / "dhl-tracking-service", check=True)
     log = open(log_dir / "services.log", "w")
     legacy = subprocess.Popen(["php", "-S", f"127.0.0.1:{legacy_port}", "-t", "public", "public/index.php"],
                               cwd=ROOT / "venipak-tracking", stdout=log, stderr=log)
+    processes.append(legacy)
     unified = subprocess.Popen(["java", "-jar", str(ROOT / "dhl-tracking-service/target/dhl-tracking-service.jar"),
                                 f"--server.port={unified_port}"], stdout=log, stderr=log)
+    processes.append(unified)
     wait_for(f"http://127.0.0.1:{legacy_port}/ws/ping", "venipak-tracking", legacy)
     wait_for(f"http://127.0.0.1:{unified_port}/api/networks", "dhl-tracking-service", unified)
-    return [legacy, unified]
 
 
 def load_jsonl(path):
@@ -294,7 +296,7 @@ def main():
     try:
         if not args.no_start:
             ports = [urllib.parse.urlparse(u).port for u in (args.legacy_url, unified_url)]
-            processes = start_services(ports[0], ports[1], out)
+            start_services(ports[0], ports[1], out, processes)
         if args.write_golden:
             write_golden(args.legacy_url.rstrip("/"), records, golden_path)
             return
