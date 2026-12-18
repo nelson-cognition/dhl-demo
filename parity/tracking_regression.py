@@ -60,6 +60,14 @@ def request(url, body=None, timeout=10):
         return code, None, ms, "response is not JSON: " + raw[:120].decode(errors="replace")
 
 
+def readable(convert, body):
+    """(converted view, None), or (None, error) when the body lacks the fields convert needs."""
+    try:
+        return convert(body), None
+    except (KeyError, TypeError, ValueError, AttributeError) as e:
+        return None, f"response unreadable: {e!r}"
+
+
 class Run:
     def __init__(self, legacy_url, unified_url, budget_ms):
         self.legacy_url, self.unified_url, self.budget_ms = legacy_url, unified_url, budget_ms
@@ -89,10 +97,10 @@ def health(run, canary):
                   err or f"HTTP {code} {body} in {ms:.0f} ms")
     code, body, ms, err = request(f"{run.unified_url}/api/networks")
     run.check(stage, "unified /api/networks lists DHL and VENIPAK",
-              code == 200 and isinstance(body, list) and {"DHL", "VENIPAK"} <= set(body),
+              code == 200 and isinstance(body, list) and {"DHL", "VENIPAK"} <= {n for n in body if isinstance(n, str)},
               err or f"HTTP {code} {body} in {ms:.0f} ms")
     code, body, ms, err = run.unified("VENIPAK", canary["pack_no"], canary["scans"])
-    run.check(stage, f"canary parcel {canary['pack_no']} tracks", code == 200 and body and "status" in body,
+    run.check(stage, f"canary parcel {canary['pack_no']} tracks", code == 200 and isinstance(body, dict) and "status" in body,
               err or f"HTTP {code}, {body.get('status') if isinstance(body, dict) else body}")
     run.check(stage, f"canary answers within {run.budget_ms} ms", code is not None and ms <= run.budget_ms,
               f"{ms:.0f} ms")
@@ -134,10 +142,13 @@ def edge(run, cases):
             if lcode != expect["http"]:
                 problems.append(f"legacy HTTP: expected {expect['http']}, got {lcode} {lerr or lbody}")
             elif lcode == 200 and view is not None:
-                differing = diff(tracking_legacy(lbody), view)
+                lview, lproblem = readable(tracking_legacy, lbody)
+                differing = [] if lproblem else diff(lview, view)
                 extra = [d for d in differing if d[0] not in allowed]
                 problems += [f"differs from legacy in {f}: legacy {a!r}, unified {b!r}" for f, a, b in extra]
-                if allowed and not differing:
+                if lproblem:
+                    problems.append("legacy " + lproblem)
+                elif allowed and not differing:
                     problems.append("expected a VT-212 difference from legacy, found none "
                                     "(legacy fixed? then set parity to identical)")
         run.check(stage, name, not problems, "; ".join(problems) or "ok")
@@ -152,7 +163,10 @@ def corpus(run, records, golden, accepted):
             if lcode != 200:
                 run.check(stage, r["pack_no"], False, f"legacy HTTP {lcode} {lerr or lbody}")
                 continue
-            expected = tracking_legacy(lbody)
+            expected, problem = readable(tracking_legacy, lbody)
+            if problem:
+                run.check(stage, r["pack_no"], False, "legacy " + problem)
+                continue
         else:
             expected = golden.get(r["pack_no"])
             if expected is None:
@@ -162,7 +176,11 @@ def corpus(run, records, golden, accepted):
         if code != 200:
             run.check(stage, r["pack_no"], False, f"unified HTTP {code} {err or body}")
             continue
-        differing = diff(expected, tracking_unified(body))
+        actual, problem = readable(tracking_unified, body)
+        if problem:
+            run.check(stage, r["pack_no"], False, "unified " + problem)
+            continue
+        differing = diff(expected, actual)
         entry = accepted.get(r["pack_no"])
         if not differing:
             identical += 1
