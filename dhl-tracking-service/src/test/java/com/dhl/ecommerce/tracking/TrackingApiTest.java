@@ -42,6 +42,45 @@ class TrackingApiTest {
     }
 
     @Test
+    void tracksRawVenipakScans() throws Exception {
+        mvc.perform(post("/api/tracking/VENIPAK/V1")
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                                [
+                                  {"status_code":"71","date":"2026-10-25 03:30:00","terminal":"Rīga","country":"LV"},
+                                  {"status_code":60,"date":"2026-10-22 10:15:00","terminal":"Rīga","country":"LV"},
+                                  {"status_code":"99"},
+                                  {"status_code":"47"},
+                                  {"status_code":"60","date":"2026-10-22 10:15:00","terminal":"Rīga","country":"LT"},
+                                  {"status_code":"01","date":"2026-10-21 09:00:00"}
+                                ]
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.network").value("VENIPAK"))
+                .andExpect(jsonPath("$.reference").value("V1"))
+                .andExpect(jsonPath("$.status").value("DELIVERED"))
+                .andExpect(jsonPath("$.statusSince").value("2026-10-25T01:30:00Z"))
+                .andExpect(jsonPath("$.deliveryAttempts").value(0))
+                .andExpect(jsonPath("$.pickupDeadline").doesNotExist())
+                .andExpect(jsonPath("$.events.length()").value(3))
+                .andExpect(jsonPath("$.events[0].sourceCode").value("01"))
+                .andExpect(jsonPath("$.events[0].location").value(""))
+                .andExpect(jsonPath("$.events[0].countryCode").value(""))
+                .andExpect(jsonPath("$.events[1].status").value("AVAILABLE_FOR_PICKUP"))
+                .andExpect(jsonPath("$.events[1].occurredAt").value("2026-10-22T07:15:00Z"))
+                .andExpect(jsonPath("$.events[1].location").value("Rīga"))
+                .andExpect(jsonPath("$.events[1].countryCode").value("LV"));
+    }
+
+    @Test
+    void rejectsInvalidVenipakDate() throws Exception {
+        mvc.perform(post("/api/tracking/VENIPAK/V1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[{\"status_code\": \"10\", \"date\": \"16/11/2026 09:12\"}]"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_SCANS"));
+    }
+
+    @Test
     void rejectsUnknownEventCode() throws Exception {
         mvc.perform(post("/api/tracking/DHL/JJD1")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -71,6 +110,7 @@ class TrackingApiTest {
     void listsNetworks() throws Exception {
         mvc.perform(get("/api/networks"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0]").value("DHL"));
+                .andExpect(jsonPath("$[0]").value("DHL"))
+                .andExpect(jsonPath("$[1]").value("VENIPAK"));
     }
 }
