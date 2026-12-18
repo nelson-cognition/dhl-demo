@@ -4,6 +4,7 @@ import com.dhl.ecommerce.tracking.model.TrackingEvent;
 import com.dhl.ecommerce.tracking.model.TrackingStatus;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -45,9 +46,18 @@ class DhlScanFeed implements ScanFeed {
             if (status == null) {
                 throw new IllegalArgumentException("Unknown DHL event code: " + code);
             }
-            events.add(new TrackingEvent(status, Instant.parse(scan.path("timestamp").asText()),
+            events.add(new TrackingEvent(status, timestamp(scan),
                     scan.path("facility").asText(null), scan.path("country").asText(null), code));
         }
         return events;
+    }
+
+    private static Instant timestamp(JsonNode scan) {
+        String value = scan.path("timestamp").asText();
+        try {
+            return Instant.parse(value);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid DHL scan timestamp: " + value);
+        }
     }
 }

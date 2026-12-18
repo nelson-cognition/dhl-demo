@@ -51,6 +51,15 @@ class TrackingApiTest {
     }
 
     @Test
+    void rejectsInvalidTimestamp() throws Exception {
+        mvc.perform(post("/api/tracking/DHL/JJD1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[{\"eventCode\": \"PU\", \"timestamp\": \"16/11/2026 09:12\"}]"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_SCANS"));
+    }
+
+    @Test
     void rejectsNetworkWithoutScanFeed() throws Exception {
         mvc.perform(post("/api/tracking/POSTNORD/X1")
                         .contentType(MediaType.APPLICATION_JSON).content("[]"))
