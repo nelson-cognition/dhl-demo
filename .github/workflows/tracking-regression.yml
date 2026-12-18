@@ -1,0 +1,53 @@
+name: Tracking regression
+
+# Edge cases, health and the recorded corpus for parcel tracking (parity/tracking_regression.py).
+# Run by hand against local builds or deployed services; to monitor continuously, uncomment `schedule`.
+on:
+  workflow_dispatch:
+    inputs:
+      unified_url:
+        description: "Deployed dhl-tracking-service URL (empty: build and start both services in the runner)"
+        required: false
+      legacy_url:
+        description: "Deployed venipak-tracking URL (empty with a unified URL: compare with parity/tracking/golden.jsonl)"
+        required: false
+  pull_request:
+    paths:
+      - dhl-tracking-service/**
+      - venipak-tracking/**
+      - parity/**
+  # schedule:
+  #   - cron: "*/30 * * * *"
+
+jobs:
+  tracking-regression:
+    runs-on: ubuntu-latest
+    # Informational on pull requests until ECOM-4127 lands; main has no Venipak network yet.
+    continue-on-error: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+      - name: Run edge cases, health check and recorded corpus
+        env:
+          UNIFIED_URL: ${{ inputs.unified_url }}
+          LEGACY_URL: ${{ inputs.legacy_url }}
+        run: |
+          if [ -z "$UNIFIED_URL" ]; then
+            python3 parity/tracking_regression.py
+          elif [ -z "$LEGACY_URL" ]; then
+            python3 parity/tracking_regression.py --no-start --unified-url "$UNIFIED_URL" --no-legacy
+          else
+            python3 parity/tracking_regression.py --no-start --unified-url "$UNIFIED_URL" --legacy-url "$LEGACY_URL"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tracking-regression
+          path: parity/report/tracking-regression/
