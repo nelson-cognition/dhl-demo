@@ -36,7 +36,7 @@ class VenipakScanFeed implements ScanFeed {
 
     static final NetworkPolicy POLICY = new NetworkPolicy(MAX_DELIVERY_ATTEMPTS, VenipakScanFeed::lockerDeadline);
 
-    /** Agreed mapping, see parity/status-mapping.json. Code 99 (internal note) and unknown codes are not shown. */
+    /** Agreed mapping, see parity/tracking/status-mapping.json. Code 99 (internal note) and unknown codes are not shown. */
     static final Map<String, TrackingStatus> STATUS = Map.ofEntries(
             Map.entry("01", TrackingStatus.LABEL_CREATED),
             Map.entry("10", TrackingStatus.COLLECTED),

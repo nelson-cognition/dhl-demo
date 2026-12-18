@@ -39,7 +39,7 @@ class VenipakScanFeedTest {
     @Test
     void statusMappingIsTheAgreedOne() throws Exception {
         Map<String, String> agreed = JSON.readValue(
-                Path.of("..", "parity", "status-mapping.json").toFile(), new TypeReference<>() { });
+                Path.of("..", "parity", "tracking", "status-mapping.json").toFile(), new TypeReference<>() { });
 
         assertThat(VenipakScanFeed.STATUS).hasSameSizeAs(agreed);
         agreed.forEach((code, status) ->

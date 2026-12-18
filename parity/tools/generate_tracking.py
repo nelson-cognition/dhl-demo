@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the fictional recorded Venipak scans in recorded/venipak-parcels.jsonl.
+"""Generates the fictional recorded Venipak scans in tracking/recorded.jsonl.
 
 The output is committed; rerun only to change the data set. Fixed seed, so reruns are identical.
 """
@@ -142,7 +142,7 @@ for then_delivered in (False, False, True):
     parcels.append(p)
 
 rng.shuffle(parcels)
-out = Path(__file__).resolve().parent.parent / "recorded" / "venipak-parcels.jsonl"
+out = Path(__file__).resolve().parent.parent / "tracking" / "recorded.jsonl"
 with out.open("w", encoding="utf-8") as f:
     for p in parcels:
         f.write(json.dumps({"pack_no": p.pack_no, "scans": p.scans}, ensure_ascii=False) + "\n")

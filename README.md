@@ -3,52 +3,72 @@
 Demo: consolidating the codebase of an acquired carrier into DHL eCommerce's own services.
 
 DHL eCommerce agreed to acquire Venipak, a parcel carrier in Lithuania, Latvia and Estonia, in July 2026.
-Venipak tracks parcels with its own PHP service and its own rules. This repo holds both tracking services
-and the tooling to prove that a migration into the DHL service changes nothing for the customer.
+Venipak runs its own tracking, price and label services, each in a different language and with its own
+rules. This repo holds those services, the DHL services that replace them, and the tooling to prove that
+a migration changes nothing for the customer.
 
 All code, rules and data here are fictional. They are not the real systems of DHL or Venipak.
 
-| Folder | What it is |
-|--------|------------|
-| `dhl-tracking-service/` | DHL eCommerce's tracking service. Java 17, Spring Boot. The migration target. |
-| `venipak-tracking/` | Venipak's tracking service. PHP 8, no framework. To be retired. |
-| `parity/` | Replays 500 recorded Venipak parcels through both services and reports every difference. |
-| `docs/ECOM-4127.md` | The migration ticket. |
+| Venipak service, to be retired | DHL service, the migration target | Ticket |
+|--------------------------------|-----------------------------------|--------|
+| `venipak-tracking/` PHP 8 | `dhl-tracking-service/` | [ECOM-4127](docs/ECOM-4127.md) |
+| `venipak-rates/` Python 3 | `dhl-rating-service/` | [ECOM-4128](docs/ECOM-4128.md) |
+| `venipak-labels/` Perl 5 | `dhl-label-service/` | [ECOM-4129](docs/ECOM-4129.md) |
 
-## How the two services differ
+The DHL services are Java 17 with Spring Boot. `parity/` replays 500 recorded Venipak requests per
+service through the old and the new service and reports every difference.
+[ECOM-4126](docs/ECOM-4126.md) is the parent ticket.
 
-| | Venipak (PHP) | DHL (Java) |
+## How the services differ
+
+| | Venipak | DHL |
 |---|---|---|
+| **Tracking** | PHP | Java |
 | Scan codes | Numeric (`51` = not at home) | Two letters (`NH`) |
 | Scan times | Local time, `Europe/Vilnius`, no offset | UTC |
 | Return to sender | After the 2nd failed delivery | After the 3rd |
 | Double scan by a courier | Counted as two attempts (defect VT-212) | Counted as one |
 | Locker hold | 5 days, to the end of the day | 7 days, to the minute |
+| **Prices** | Python | Java |
+| Volumetric weight | cm³ / 6000 | cm³ / 5000 |
+| Charged weight | Steps of 0.5 kg | Per started kg |
+| Fuel surcharge | 7.5 %, half cents rounded down (defect VR-87) | 6.5 %, rounded half up |
+| **Labels** | Perl | Java |
+| Routing | Depot and one of 12 tours (`LT-KUN-09`) | Country, postal code, product (`DE.04109.PAK`) |
+| Barcode | Pack number plus check digit | Reference as is |
+| Postcode with a space | Manual sorting (defect VL-33) | Not applicable |
 
 ## Run
 
-Requires JDK 17, PHP 8 and Python 3.
+Requires JDK 17, PHP 8, Python 3 and Perl 5.
 
 ```bash
-(cd dhl-tracking-service && ./mvnw verify)   # Java tests
-(cd venipak-tracking && php tests/run.php)   # PHP tests
-python3 parity/run_parity.py                 # starts both services, replays, writes parity/report/index.html
+(cd dhl-tracking-service && ./mvnw verify)                    # Java tests, same for the other DHL services
+(cd venipak-tracking && php tests/run.php)                    # PHP tests
+(cd venipak-rates && python3 -m unittest discover -s tests)   # Python tests
+(cd venipak-labels && prove -l t)                             # Perl tests
+python3 parity/run_parity.py tracking                         # or rates, labels
 ```
 
+A parity run starts both services, replays the recorded requests and writes
+`parity/report/<service>/index.html`. Before a migration the run fails for all 500 records, because the
+DHL service has no Venipak network yet. The migration is done when the report passes.
+
 Venipak tracking has been migrated (ECOM-4127): the DHL service tracks Venipak parcels at
-`POST /api/tracking/VENIPAK/{pack_no}`, with Venipak's own return and locker promises. The parity run passes;
+`POST /api/tracking/VENIPAK/{pack_no}`, with Venipak's own return and locker promises. Its parity run passes;
 the only accepted differences are the parcels hit by defect VT-212, which was not carried over.
 
 ## Parity report
 
-`run_parity.py` sends each recorded parcel's raw scans to both services and compares what a customer
-would see: status, status time (in UTC), delivery attempts, return to sender, pickup deadline and every
-event. Differences are grouped by field. A difference is accepted only if
-`parity/accepted-differences.json` lists its parcel and the differing fields with a reason; anything else
+`run_parity.py` sends each recorded request to both services and compares what a customer would see.
+For tracking that is status, status time (in UTC), delivery attempts, return to sender, pickup deadline
+and every event. Differences are grouped by field. A difference is accepted only if
+`parity/<service>/accepted-differences.json` lists its record and the differing fields with a reason; anything else
 fails the run:
 
 ```json
-[{"id": "VT-212", "reason": "...", "fields": ["deliveryAttempts"], "parcels": ["V10054E0519340"]}]
+[{"id": "VT-212", "reason": "...", "fields": ["deliveryAttempts"], "records": ["V10054E0519340"]}]
 ```
 
-The recorded parcels in `parity/recorded/` are generated by `parity/tools/generate_recorded.py` (fixed seed).
+The recorded requests in `parity/<service>/recorded.jsonl` are generated by `parity/tools/generate_<service>.py`
+(fixed seed).
