@@ -42,6 +42,34 @@ class TrackingApiTest {
     }
 
     @Test
+    void tracksVenipakParcel() throws Exception {
+        String scans = """
+                [
+                  {"status_code": "10", "date": "2026-11-16 13:40:00", "terminal": "Vilnius", "country": "LT"},
+                  {"status_code": "60", "date": "2026-11-17 10:15:00", "terminal": "Locker Ozas", "country": "LT"}
+                ]
+                """;
+        mvc.perform(post("/api/tracking/VENIPAK/V10054E0519340")
+                        .contentType(MediaType.APPLICATION_JSON).content(scans))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.network").value("VENIPAK"))
+                .andExpect(jsonPath("$.reference").value("V10054E0519340"))
+                .andExpect(jsonPath("$.status").value("AVAILABLE_FOR_PICKUP"))
+                .andExpect(jsonPath("$.statusSince").value("2026-11-17T08:15:00Z"))
+                .andExpect(jsonPath("$.pickupDeadline").value("2026-11-22T21:59:59Z"))
+                .andExpect(jsonPath("$.events.length()").value(2))
+                .andExpect(jsonPath("$.events[0].sourceCode").value("10"));
+    }
+
+    @Test
+    void rejectsVenipakParcelWithoutScans() throws Exception {
+        mvc.perform(post("/api/tracking/VENIPAK/V1")
+                        .contentType(MediaType.APPLICATION_JSON).content("[]"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_SCANS"));
+    }
+
+    @Test
     void rejectsUnknownEventCode() throws Exception {
         mvc.perform(post("/api/tracking/DHL/JJD1")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -71,6 +99,7 @@ class TrackingApiTest {
     void listsNetworks() throws Exception {
         mvc.perform(get("/api/networks"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0]").value("DHL"));
+                .andExpect(jsonPath("$[0]").value("DHL"))
+                .andExpect(jsonPath("$[1]").value("VENIPAK"));
     }
 }

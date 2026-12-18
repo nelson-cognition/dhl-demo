@@ -45,7 +45,7 @@ jobs:
       fail-fast: false
       matrix:
         service: [tracking, rates, labels]
-    continue-on-error: ${{ !contains(fromJSON('[]'), matrix.service) }}
+    continue-on-error: ${{ !contains(fromJSON('["tracking"]'), matrix.service) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

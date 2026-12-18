@@ -54,6 +54,10 @@ A parity run starts both services, replays the recorded requests and writes
 `parity/report/<service>/index.html`. Before a migration the run fails for all 500 records, because the
 DHL service has no Venipak network yet. The migration is done when the report passes.
 
+Venipak tracking has been migrated (ECOM-4127): the DHL service tracks Venipak parcels at
+`POST /api/tracking/VENIPAK/{pack_no}`, with Venipak's own return and locker promises. Its parity run passes;
+the only accepted differences are the parcels hit by defect VT-212, which was not carried over.
+
 ## Parity report
 
 `run_parity.py` sends each recorded request to both services and compares what a customer would see.
