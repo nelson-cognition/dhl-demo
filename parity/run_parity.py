@@ -199,6 +199,8 @@ def main():
     legacy_url = f"http://127.0.0.1:{args.legacy_port}"
     unified_url = f"http://127.0.0.1:{args.unified_port}"
     parcels = [json.loads(line) for line in Path(args.recorded).read_text(encoding="utf-8").splitlines() if line]
+    if not parcels:
+        sys.exit(f"No recorded parcels in {args.recorded}")
     accepted = {}
     for entry in json.loads((HERE / "accepted-differences.json").read_text()):
         for pack_no in entry["parcels"]:
