@@ -86,6 +86,15 @@ class VenipakTariffTest {
     }
 
     @Test
+    void flagsSentAsNumberOrTextCountLikeInTheLegacyService() {
+        assertEquals(150, tariff.quote("X", shipment().put("cod", 1)).extrasCents());
+        assertEquals(150, tariff.quote("X", shipment().put("cod", "1")).extrasCents());
+        assertEquals(200, tariff.quote("X", shipment().put("remote", "yes")).extrasCents());
+        assertEquals(0, tariff.quote("X", shipment().put("cod", 0).put("remote", "")).extrasCents());
+        assertEquals(0, tariff.quote("X", shipment().putNull("cod").put("remote", false)).extrasCents());
+    }
+
+    @Test
     void fuelSurchargeOnHalfACentIsRoundedUp() {
         // VR-87: 1260 x 7.5 % = 94.5, which venipak-rates rounded down to 94
         Quote quote = tariff.quote("X", shipment(25000, 300, 200, 100));

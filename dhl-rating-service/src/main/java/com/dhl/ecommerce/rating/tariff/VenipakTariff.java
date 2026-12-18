@@ -68,8 +68,7 @@ class VenipakTariff implements Tariff {
         // Rounded half up to the cent, as the price list terms say (venipak-rates rounded 0.945 down: VR-87).
         long fuel = BigDecimal.valueOf(base).multiply(FUEL_PERCENT)
                 .divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP).longValueExact();
-        long extras = (s.path("cod").asBoolean(false) ? COD_FEE_CENTS : 0)
-                + (s.path("remote").asBoolean(false) ? REMOTE_FEE_CENTS : 0);
+        long extras = (flag(s, "cod") ? COD_FEE_CENTS : 0) + (flag(s, "remote") ? REMOTE_FEE_CENTS : 0);
         return Quote.of(network(), reference, billable, base, fuel, extras);
     }
 
@@ -83,6 +82,21 @@ class VenipakTariff implements Tariff {
             throw new IllegalArgumentException("shipment over " + MAX_WEIGHT_KG + " kg");
         }
         return (int) (steps * STEP_GRAMS);
+    }
+
+    /** Venipak clients also send flags as 1 or "1"; anything venipak-rates treated as set counts. */
+    private static boolean flag(JsonNode shipment, String field) {
+        JsonNode value = shipment.path(field);
+        if (value.isBoolean()) {
+            return value.booleanValue();
+        }
+        if (value.isNumber()) {
+            return value.decimalValue().signum() != 0;
+        }
+        if (value.isTextual()) {
+            return !value.textValue().isEmpty();
+        }
+        return value.isContainerNode() && !value.isEmpty();
     }
 
     private static long ceilDiv(long a, long b) {
