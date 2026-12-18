@@ -5,6 +5,7 @@ import com.dhl.ecommerce.tracking.model.TrackingView;
 import com.dhl.ecommerce.tracking.rules.DeliveryRules;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -28,7 +29,7 @@ public class TrackingService {
     }
 
     public TrackingView track(String network, String reference, JsonNode rawScans) {
-        ScanFeed feed = feeds.get(network.toUpperCase());
+        ScanFeed feed = feeds.get(network.toUpperCase(Locale.ROOT));
         if (feed == null) {
             throw new UnsupportedNetworkException(network);
         }
