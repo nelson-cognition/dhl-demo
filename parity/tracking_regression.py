@@ -177,12 +177,15 @@ def corpus(run, records, golden, accepted):
 
 
 def write_golden(legacy_url, records, path):
-    with path.open("w", encoding="utf-8") as f:
-        for r in records:
-            code, body, _, err = request(f"{legacy_url}/ws/tracking", r)
-            if code != 200:
-                sys.exit(f"legacy service failed for {r['pack_no']}: {code} {err or body}")
-            f.write(json.dumps({"pack_no": r["pack_no"], "view": tracking_legacy(body)}, ensure_ascii=False) + "\n")
+    lines = []
+    for r in records:
+        code, body, _, err = request(f"{legacy_url}/ws/tracking", r)
+        if code != 200:
+            sys.exit(f"legacy service failed for {r['pack_no']}: {code} {err or body}; {path} left unchanged")
+        lines.append(json.dumps({"pack_no": r["pack_no"], "view": tracking_legacy(body)}, ensure_ascii=False) + "\n")
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text("".join(lines), encoding="utf-8")
+    os.replace(tmp, path)
     print(f"Wrote {len(records)} legacy answers to {path}")
 
 
