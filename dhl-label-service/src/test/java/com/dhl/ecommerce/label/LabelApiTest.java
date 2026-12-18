@@ -53,6 +53,47 @@ class LabelApiTest {
     void listsNetworks() throws Exception {
         mvc.perform(get("/api/networks"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0]").value("DHL"));
+                .andExpect(jsonPath("$[0]").value("DHL"))
+                .andExpect(jsonPath("$[1]").value("VENIPAK"));
+    }
+
+    @Test
+    void buildsVenipakLabelFromTheRawRequest() throws Exception {
+        mvc.perform(post("/api/labels/VENIPAK/V10242E0500493")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"pack_no":"V10242E0500493","postcode":"LT 44280","country":"LT","service":"locker"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.network").value("VENIPAK"))
+                .andExpect(jsonPath("$.reference").value("V10242E0500493"))
+                .andExpect(jsonPath("$.barcode").value("V10242E05004938"))
+                .andExpect(jsonPath("$.depot").value("KUN"))
+                .andExpect(jsonPath("$.routingCode").value("LT-KUN-09"))
+                .andExpect(jsonPath("$.productCode").value("P"));
+    }
+
+    @Test
+    void doesNotReplaceMissingBodyPackNumberWithPathReference() throws Exception {
+        mvc.perform(post("/api/labels/VENIPAK/V10242E0500493")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"postcode":"LT-44280","country":"LT","service":"courier"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("pack_no is required"));
+    }
+
+    @Test
+    void usesBodyPackNumberAsTheLegacyServiceDoes() throws Exception {
+        mvc.perform(post("/api/labels/VENIPAK/V999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"pack_no":"V10242E0500493","postcode":"LT-44280","country":"LT","service":"courier"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reference").value("V10242E0500493"))
+                .andExpect(jsonPath("$.barcode").value("V10242E05004938"));
     }
 }
