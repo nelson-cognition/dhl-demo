@@ -19,6 +19,7 @@ Standard library only.
 """
 import argparse
 import html
+import http.client
 import json
 import os
 import statistics
@@ -50,7 +51,7 @@ def request(url, body=None, timeout=10):
             code, raw = response.status, response.read()
     except urllib.error.HTTPError as e:
         code, raw = e.code, e.read()
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, http.client.HTTPException) as e:
         return None, None, (time.monotonic() - start) * 1000, str(e)
     ms = (time.monotonic() - start) * 1000
     try:
