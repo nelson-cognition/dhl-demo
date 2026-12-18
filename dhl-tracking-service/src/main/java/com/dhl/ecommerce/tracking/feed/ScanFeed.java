@@ -1,6 +1,7 @@
 package com.dhl.ecommerce.tracking.feed;
 
 import com.dhl.ecommerce.tracking.model.TrackingEvent;
+import com.dhl.ecommerce.tracking.rules.DeliveryPolicy;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 
@@ -11,4 +12,9 @@ public interface ScanFeed {
     String network();
 
     List<TrackingEvent> read(JsonNode rawScans);
+
+    /** Customer promises of this network. */
+    default DeliveryPolicy policy() {
+        return DeliveryPolicy.DHL;
+    }
 }

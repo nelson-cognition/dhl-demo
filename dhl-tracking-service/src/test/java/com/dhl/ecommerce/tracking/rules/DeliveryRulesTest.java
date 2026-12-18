@@ -74,4 +74,69 @@ class DeliveryRulesTest {
 
         assertThat(view.pickupDeadline()).isEqualTo(Instant.parse("2026-11-24T10:00:00Z"));
     }
+
+    private TrackingView resolveVenipak(TrackingEvent... events) {
+        return rules.resolve("VENIPAK", "V10054E0519340", List.of(events), DeliveryPolicy.VENIPAK);
+    }
+
+    @Test
+    void venipakReturnsToSenderAfterSecondFailedAttempt() {
+        TrackingView one = resolveVenipak(event(TrackingStatus.DELIVERY_ATTEMPTED, "2026-11-17T09:30:00Z"));
+        assertThat(one.status()).isEqualTo(TrackingStatus.DELIVERY_ATTEMPTED);
+        assertThat(one.returnToSender()).isFalse();
+
+        TrackingView two = resolveVenipak(
+                event(TrackingStatus.DELIVERY_ATTEMPTED, "2026-11-17T09:30:00Z"),
+                event(TrackingStatus.OUT_FOR_DELIVERY, "2026-11-18T06:00:00Z"),
+                event(TrackingStatus.DELIVERY_ATTEMPTED, "2026-11-18T10:10:00Z"));
+        assertThat(two.deliveryAttempts()).isEqualTo(2);
+        assertThat(two.status()).isEqualTo(TrackingStatus.RETURNING);
+        assertThat(two.returnToSender()).isTrue();
+        assertThat(two.statusSince()).isEqualTo(Instant.parse("2026-11-18T10:10:00Z"));
+    }
+
+    @Test
+    void venipakDoubleScanIsOneAttemptAndDoesNotReturnParcel() {
+        TrackingView view = resolveVenipak(
+                event(TrackingStatus.DELIVERY_ATTEMPTED, "2026-11-17T10:00:00Z"),
+                event(TrackingStatus.DELIVERY_ATTEMPTED, "2026-11-17T10:00:40Z"));
+
+        assertThat(view.deliveryAttempts()).isEqualTo(1);
+        assertThat(view.status()).isEqualTo(TrackingStatus.DELIVERY_ATTEMPTED);
+        assertThat(view.returnToSender()).isFalse();
+    }
+
+    @Test
+    void venipakDeliveredOnSecondTryIsNotReturned() {
+        TrackingView view = resolveVenipak(
+                event(TrackingStatus.DELIVERY_ATTEMPTED, "2026-11-17T09:30:00Z"),
+                event(TrackingStatus.DELIVERED, "2026-11-18T10:10:00Z"));
+
+        assertThat(view.deliveryAttempts()).isEqualTo(1);
+        assertThat(view.status()).isEqualTo(TrackingStatus.DELIVERED);
+        assertThat(view.returnToSender()).isFalse();
+    }
+
+    @Test
+    void venipakLockerParcelIsHeldFiveDaysToEndOfLocalDay() {
+        TrackingView winter = resolveVenipak(event(TrackingStatus.AVAILABLE_FOR_PICKUP, "2026-11-17T08:15:00Z"));
+        assertThat(winter.pickupDeadline()).isEqualTo(Instant.parse("2026-11-22T21:59:59Z"));
+
+        TrackingView acrossClockChange =
+                resolveVenipak(event(TrackingStatus.AVAILABLE_FOR_PICKUP, "2026-10-22T07:15:00Z"));
+        assertThat(acrossClockChange.pickupDeadline()).isEqualTo(Instant.parse("2026-10-27T21:59:59Z"));
+
+        // 23:30 UTC is already the next day in Vilnius
+        TrackingView lateEvening = resolveVenipak(event(TrackingStatus.AVAILABLE_FOR_PICKUP, "2026-11-17T23:30:00Z"));
+        assertThat(lateEvening.pickupDeadline()).isEqualTo(Instant.parse("2026-11-23T21:59:59Z"));
+    }
+
+    @Test
+    void venipakCollectedLockerParcelHasNoDeadline() {
+        TrackingView view = resolveVenipak(
+                event(TrackingStatus.AVAILABLE_FOR_PICKUP, "2026-11-17T08:15:00Z"),
+                event(TrackingStatus.DELIVERED, "2026-11-18T16:00:00Z"));
+
+        assertThat(view.pickupDeadline()).isNull();
+    }
 }

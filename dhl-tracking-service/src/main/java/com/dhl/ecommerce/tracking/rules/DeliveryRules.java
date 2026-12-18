@@ -15,16 +15,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class DeliveryRules {
 
-    /** A parcel goes back to the sender after this many failed delivery attempts. */
-    static final int MAX_DELIVERY_ATTEMPTS = 3;
-
     /** Scans by the same courier this close together are one attempt, not two. */
     static final Duration SAME_ATTEMPT_WINDOW = Duration.ofMinutes(5);
 
-    /** How long a parcel waits in a locker or parcel shop. */
-    static final Duration PICKUP_HOLD = Duration.ofDays(7);
-
     public TrackingView resolve(String network, String reference, List<TrackingEvent> scans) {
+        return resolve(network, reference, scans, DeliveryPolicy.DHL);
+    }
+
+    public TrackingView resolve(String network, String reference, List<TrackingEvent> scans,
+                                DeliveryPolicy policy) {
         if (scans.isEmpty()) {
             throw new IllegalArgumentException("No scans for parcel " + reference);
         }
@@ -35,12 +34,12 @@ public class DeliveryRules {
         TrackingEvent last = events.get(events.size() - 1);
         TrackingStatus status = last.status();
         if (status == TrackingStatus.DELIVERY_REFUSED
-                || (status == TrackingStatus.DELIVERY_ATTEMPTED && attempts >= MAX_DELIVERY_ATTEMPTS)) {
+                || (status == TrackingStatus.DELIVERY_ATTEMPTED && attempts >= policy.maxDeliveryAttempts())) {
             status = TrackingStatus.RETURNING;
         }
         boolean returnToSender = status == TrackingStatus.RETURNING || status == TrackingStatus.RETURNED;
         Instant pickupDeadline = status == TrackingStatus.AVAILABLE_FOR_PICKUP
-                ? last.occurredAt().plus(PICKUP_HOLD)
+                ? policy.pickupDeadline().apply(last.occurredAt())
                 : null;
 
         return new TrackingView(network, reference, status, last.occurredAt(), attempts, returnToSender,
