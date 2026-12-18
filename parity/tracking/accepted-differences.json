@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "id": "VT-212",
+    "reason": "PHP counts two not-at-home scans 20 seconds apart and starts a return. Java counts them as one delivery attempt under the five-minute rule, so the parcel is still awaiting its second attempt.",
+    "fields": ["status", "deliveryAttempts", "returnToSender"],
+    "records": ["V10687E0500499", "V10962E0500498"]
+  },
+  {
+    "id": "VT-212",
+    "reason": "PHP counts two not-at-home scans 30 seconds apart. Java counts them as one delivery attempt under the five-minute rule. Both services show the subsequent delivery.",
+    "fields": ["deliveryAttempts"],
+    "records": ["V10877E0500500"]
+  }
+]
