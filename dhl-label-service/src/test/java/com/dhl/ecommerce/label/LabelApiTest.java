@@ -33,6 +33,31 @@ class LabelApiTest {
     }
 
     @Test
+    void buildsVenipakLabel() throws Exception {
+        mvc.perform(post("/api/labels/VENIPAK/V10242E0500493")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"pack_no\": \"V10242E0500493\", \"postcode\": \"LT 44280\", "
+                                + "\"country\": \"LT\", \"service\": \"courier\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.network").value("VENIPAK"))
+                .andExpect(jsonPath("$.reference").value("V10242E0500493"))
+                .andExpect(jsonPath("$.barcode").value("V10242E05004938"))
+                .andExpect(jsonPath("$.depot").value("KUN"))
+                .andExpect(jsonPath("$.routingCode").value("LT-KUN-09"))
+                .andExpect(jsonPath("$.productCode").value("K"));
+    }
+
+    @Test
+    void rejectsVenipakLabelForUnknownCountry() throws Exception {
+        mvc.perform(post("/api/labels/VENIPAK/V10242E0500493")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"pack_no\": \"V10242E0500493\", \"postcode\": \"00-950\", "
+                                + "\"country\": \"PL\", \"service\": \"courier\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+    }
+
+    @Test
     void rejectsInvalidPostalCode() throws Exception {
         mvc.perform(post("/api/labels/DHL/JJD1")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -53,6 +78,7 @@ class LabelApiTest {
     void listsNetworks() throws Exception {
         mvc.perform(get("/api/networks"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0]").value("DHL"));
+                .andExpect(jsonPath("$[0]").value("DHL"))
+                .andExpect(jsonPath("$[1]").value("VENIPAK"));
     }
 }

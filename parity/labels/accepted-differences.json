@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "id": "VL-33",
+    "reason": "Known defect VL-33 is not carried over (ECOM-4129): the postcode is written with a space after the country prefix (e.g. \"LT 90683\"). venipak-labels does not remove the prefix and sends the parcel to manual sorting (MAN, tour 00); dhl-label-service routes it to the same depot and tour as the postcode written with a dash.",
+    "fields": ["depot", "routingCode"],
+    "records": ["V10561E0700058", "V10539E0700203", "V10455E0700344", "V10743E0700419", "V10560E0700481"]
+  }
+]
