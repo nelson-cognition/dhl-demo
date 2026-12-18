@@ -1,0 +1,2044 @@
+[
+ {
+  "id": "time-winter-offset",
+  "category": "time",
+  "description": "Winter scan is UTC+2.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900001",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2026-11-16 09:12:00",
+    "terminal": "Rīga",
+    "country": "LV"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "COLLECTED",
+   "statusSince": "2026-11-16T07:12:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "10"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "time-summer-offset",
+  "category": "time",
+  "description": "Summer scan is UTC+3.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900002",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2026-07-14 09:12:00",
+    "terminal": "Tallinn",
+    "country": "EE"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "COLLECTED",
+   "statusSince": "2026-07-14T06:12:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "10"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "time-local-midnight-is-previous-utc-day",
+  "category": "time",
+  "description": "01:00 local is 23:00 UTC on the previous day.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900003",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2026-11-17 01:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "COLLECTED",
+   "statusSince": "2026-11-16T23:00:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "time-dst-spring-gap",
+  "category": "time",
+  "description": "03:30 on 2027-03-28 does not exist in Vilnius (clocks jump 03:00 -> 04:00); it is read as 04:30 summer time.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900004",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2027-03-28 02:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2027-03-28 03:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AT_HUB",
+   "statusSince": "2027-03-28T01:30:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "10",
+    "20"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "time-dst-fall-overlap",
+  "category": "time",
+  "description": "03:30 on 2026-10-25 happens twice in Vilnius; the legacy service reads it as winter time (UTC+2).",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900005",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2026-10-25 02:50:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-10-25 03:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AT_HUB",
+   "statusSince": "2026-10-25T01:30:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "10",
+    "20"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "time-year-boundary-out-of-order",
+  "category": "time",
+  "description": "Scans uploaded out of order across New Year are sorted by time.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900006",
+  "scans": [
+   {
+    "status_code": "30",
+    "date": "2027-01-01 00:00:30",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-12-31 23:59:59",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "IN_TRANSIT",
+   "statusSince": "2026-12-31T22:00:30Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "20",
+    "30"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "time-hour-24-rolls-over",
+  "category": "time",
+  "description": "Legacy accepts hour 24 and rolls over to 00:00 the next day; the unified service must do the same.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900007",
+  "scans": [
+   {
+    "status_code": "20",
+    "date": "2026-11-16 24:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AT_HUB",
+   "statusSince": "2026-11-16T22:00:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "time-feb-30-rolls-over",
+  "category": "time",
+  "description": "Legacy accepts 2026-02-30 as 2026-03-02.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900008",
+  "scans": [
+   {
+    "status_code": "20",
+    "date": "2026-02-30 10:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AT_HUB",
+   "statusSince": "2026-03-02T08:00:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "time-iso-format-rejected",
+  "category": "time",
+  "description": "A date with a T separator is not a Venipak scan date: 400.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900009",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2026-11-16T10:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 400
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "time-missing-seconds-rejected",
+  "category": "time",
+  "description": "A date without seconds is rejected: 400.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900010",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2026-11-16 10:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 400
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "time-missing-date-rejected",
+  "category": "time",
+  "description": "A known scan without a date is rejected: 400.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900011",
+  "scans": [
+   {
+    "status_code": "10",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 400
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "locker-hold-basic",
+  "category": "locker",
+  "description": "Placed 2026-11-17: held to 2026-11-22 23:59:59 local.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900012",
+  "scans": [
+   {
+    "status_code": "60",
+    "date": "2026-11-17 10:15:00",
+    "terminal": "Locker Akropolis",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AVAILABLE_FOR_PICKUP",
+   "statusSince": "2026-11-17T08:15:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": "2026-11-22T21:59:59Z"
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "locker-hold-after-local-midnight",
+  "category": "locker",
+  "description": "Placed 00:30 local (still the previous day in UTC): the 5 days count from the local date.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900013",
+  "scans": [
+   {
+    "status_code": "60",
+    "date": "2026-11-18 00:30:00",
+    "terminal": "Locker Ozas",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AVAILABLE_FOR_PICKUP",
+   "statusSince": "2026-11-17T22:30:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": "2026-11-23T21:59:59Z"
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "locker-hold-last-second-of-day",
+  "category": "locker",
+  "description": "Placed at 23:59:59 local: still counts from that day.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900014",
+  "scans": [
+   {
+    "status_code": "60",
+    "date": "2026-11-17 23:59:59",
+    "terminal": "Locker Mega",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AVAILABLE_FOR_PICKUP",
+   "statusSince": "2026-11-17T21:59:59Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": "2026-11-22T21:59:59Z"
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "locker-hold-across-fall-dst",
+  "category": "locker",
+  "description": "Placed in summer time, deadline in winter time.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900015",
+  "scans": [
+   {
+    "status_code": "60",
+    "date": "2026-10-22 10:15:00",
+    "terminal": "Locker Akropolis",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AVAILABLE_FOR_PICKUP",
+   "statusSince": "2026-10-22T07:15:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": "2026-10-27T21:59:59Z"
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "locker-hold-across-spring-dst",
+  "category": "locker",
+  "description": "Placed in winter time, deadline in summer time.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900016",
+  "scans": [
+   {
+    "status_code": "60",
+    "date": "2027-03-25 12:00:00",
+    "terminal": "Locker Alfa",
+    "country": "LV"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AVAILABLE_FOR_PICKUP",
+   "statusSince": "2027-03-25T10:00:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": "2027-03-30T20:59:59Z"
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "locker-hold-across-new-year",
+  "category": "locker",
+  "description": "Placed 2026-12-29: held to 2027-01-03.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900017",
+  "scans": [
+   {
+    "status_code": "60",
+    "date": "2026-12-29 15:00:00",
+    "terminal": "Locker Ülemiste",
+    "country": "EE"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AVAILABLE_FOR_PICKUP",
+   "statusSince": "2026-12-29T13:00:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": "2027-01-03T21:59:59Z"
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "locker-hold-across-leap-day",
+  "category": "locker",
+  "description": "Placed 2028-02-26: Feb 29 counts, held to 2028-03-02.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900018",
+  "scans": [
+   {
+    "status_code": "60",
+    "date": "2028-02-26 09:00:00",
+    "terminal": "Locker Spice",
+    "country": "LV"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AVAILABLE_FOR_PICKUP",
+   "statusSince": "2028-02-26T07:00:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": "2028-03-02T21:59:59Z"
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "locker-re-placed",
+  "category": "locker",
+  "description": "A parcel placed in a locker again: the deadline counts from the last placement.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900019",
+  "scans": [
+   {
+    "status_code": "60",
+    "date": "2026-11-17 10:00:00",
+    "terminal": "Locker Mega",
+    "country": "LT"
+   },
+   {
+    "status_code": "60",
+    "date": "2026-11-19 16:00:00",
+    "terminal": "Locker Ozas",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AVAILABLE_FOR_PICKUP",
+   "statusSince": "2026-11-19T14:00:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": "2026-11-24T21:59:59Z"
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "locker-collected",
+  "category": "locker",
+  "description": "Collected from the locker: delivered, no deadline.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900020",
+  "scans": [
+   {
+    "status_code": "60",
+    "date": "2026-11-17 10:00:00",
+    "terminal": "Locker Mega",
+    "country": "LT"
+   },
+   {
+    "status_code": "71",
+    "date": "2026-11-18 18:20:00",
+    "terminal": "Locker Mega",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "DELIVERED",
+   "statusSince": "2026-11-18T16:20:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "60",
+    "71"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "locker-expired",
+  "category": "locker",
+  "description": "Not collected from the locker: returning to the sender, no deadline.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900021",
+  "scans": [
+   {
+    "status_code": "60",
+    "date": "2026-11-17 10:00:00",
+    "terminal": "Locker Mega",
+    "country": "LT"
+   },
+   {
+    "status_code": "61",
+    "date": "2026-11-23 07:10:00",
+    "terminal": "Locker Mega",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "RETURNING",
+   "statusSince": "2026-11-23T05:10:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": true,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "attempt-one-failed",
+  "category": "attempts",
+  "description": "One not-at-home: still in delivery.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900022",
+  "scans": [
+   {
+    "status_code": "50",
+    "date": "2026-11-17 08:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "DELIVERY_ATTEMPTED",
+   "statusSince": "2026-11-17T09:30:00Z",
+   "deliveryAttempts": 1,
+   "returnToSender": false,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "attempt-two-failed-days-apart",
+  "category": "attempts",
+  "description": "Two not-at-home scans on different days: return starts.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900023",
+  "scans": [
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "50",
+    "date": "2026-11-18 08:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-11-18 12:10:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "RETURNING",
+   "statusSince": "2026-11-18T10:10:00Z",
+   "deliveryAttempts": 2,
+   "returnToSender": true,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "attempt-two-failed-then-returned",
+  "category": "attempts",
+  "description": "Return scans after the 2nd attempt: returned.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900024",
+  "scans": [
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-11-18 12:10:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "80",
+    "date": "2026-11-19 08:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "81",
+    "date": "2026-11-20 09:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "RETURNED",
+   "statusSince": "2026-11-20T07:00:00Z",
+   "deliveryAttempts": 2,
+   "returnToSender": true,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "attempt-refused",
+  "category": "attempts",
+  "description": "Refused by the recipient: returns at once.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900025",
+  "scans": [
+   {
+    "status_code": "50",
+    "date": "2026-11-17 08:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "52",
+    "date": "2026-11-17 10:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "RETURNING",
+   "statusSince": "2026-11-17T08:00:00Z",
+   "deliveryAttempts": 1,
+   "returnToSender": true,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "attempt-wrong-address-not-counted",
+  "category": "attempts",
+  "description": "Address incorrect is not a delivery attempt.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900026",
+  "scans": [
+   {
+    "status_code": "53",
+    "date": "2026-11-17 10:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "EXCEPTION",
+   "statusSince": "2026-11-17T08:00:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "attempt-delivered-second-try",
+  "category": "attempts",
+  "description": "Delivered after one failed attempt.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900027",
+  "scans": [
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "50",
+    "date": "2026-11-18 08:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "70",
+    "date": "2026-11-18 12:10:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "DELIVERED",
+   "statusSince": "2026-11-18T10:10:00Z",
+   "deliveryAttempts": 1,
+   "returnToSender": false,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "attempt-manual-return-after-one",
+  "category": "attempts",
+  "description": "Return scan after a single attempt: returning, 1 attempt.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900028",
+  "scans": [
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "80",
+    "date": "2026-11-18 08:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "RETURNING",
+   "statusSince": "2026-11-18T06:00:00Z",
+   "deliveryAttempts": 1,
+   "returnToSender": true,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "attempt-window-across-dst-overlap",
+  "category": "attempts",
+  "description": "02:58 summer time and 03:01 (read as winter time) are 63 minutes apart: two attempts.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900029",
+  "scans": [
+   {
+    "status_code": "51",
+    "date": "2026-10-25 02:58:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-10-25 03:01:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "RETURNING",
+   "statusSince": "2026-10-25T01:01:00Z",
+   "deliveryAttempts": 2,
+   "returnToSender": true,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "vt212-double-scan-20s",
+  "category": "vt-212",
+  "description": "Courier presses not-at-home twice, 20 s apart: one attempt, no return.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900030",
+  "scans": [
+   {
+    "status_code": "50",
+    "date": "2026-11-17 08:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:20",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "DELIVERY_ATTEMPTED",
+   "statusSince": "2026-11-17T09:30:20Z",
+   "deliveryAttempts": 1,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "50",
+    "51",
+    "51"
+   ]
+  },
+  "parity": {
+   "fields": [
+    "status",
+    "deliveryAttempts",
+    "returnToSender"
+   ],
+   "reason": "VT-212: the legacy service counts every not-at-home scan; the unified service counts scans within 5 minutes as one delivery attempt (ECOM-4127)."
+  }
+ },
+ {
+  "id": "vt212-exactly-5-minutes",
+  "category": "vt-212",
+  "description": "Two scans exactly 5 minutes apart are within the window: one attempt.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900031",
+  "scans": [
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:35:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "DELIVERY_ATTEMPTED",
+   "statusSince": "2026-11-17T09:35:00Z",
+   "deliveryAttempts": 1,
+   "returnToSender": false,
+   "pickupDeadline": null
+  },
+  "parity": {
+   "fields": [
+    "status",
+    "deliveryAttempts",
+    "returnToSender"
+   ],
+   "reason": "VT-212: the legacy service counts every not-at-home scan; the unified service counts scans within 5 minutes as one delivery attempt (ECOM-4127)."
+  }
+ },
+ {
+  "id": "vt212-5-minutes-1-second",
+  "category": "vt-212",
+  "description": "5 min 1 s apart is outside the window: two attempts, return.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900032",
+  "scans": [
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:35:01",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "RETURNING",
+   "statusSince": "2026-11-17T09:35:01Z",
+   "deliveryAttempts": 2,
+   "returnToSender": true,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "vt212-chained-scans",
+  "category": "vt-212",
+  "description": "Three scans 4 minutes apart (8 minutes end to end): each is within 5 minutes of the one before, so one attempt, as the DHL rule counts today.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900033",
+  "scans": [
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:34:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:38:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "DELIVERY_ATTEMPTED",
+   "statusSince": "2026-11-17T09:38:00Z",
+   "deliveryAttempts": 1,
+   "returnToSender": false,
+   "pickupDeadline": null
+  },
+  "parity": {
+   "fields": [
+    "status",
+    "deliveryAttempts",
+    "returnToSender"
+   ],
+   "reason": "VT-212: the legacy service counts every not-at-home scan; the unified service counts scans within 5 minutes as one delivery attempt (ECOM-4127)."
+  }
+ },
+ {
+  "id": "vt212-double-scan-then-second-visit",
+  "category": "vt-212",
+  "description": "Double scan, then a real second visit next day: return.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900034",
+  "scans": [
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:20",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "50",
+    "date": "2026-11-18 08:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-11-18 12:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "RETURNING",
+   "statusSince": "2026-11-18T10:00:00Z",
+   "deliveryAttempts": 2,
+   "returnToSender": true,
+   "pickupDeadline": null
+  },
+  "parity": {
+   "fields": [
+    "deliveryAttempts"
+   ],
+   "reason": "VT-212: the legacy service counts every not-at-home scan; the unified service counts scans within 5 minutes as one delivery attempt (ECOM-4127)."
+  }
+ },
+ {
+  "id": "vt212-not-home-then-refused",
+  "category": "vt-212",
+  "description": "Not-at-home then refused 20 s later: one attempt, returns (refused).",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900035",
+  "scans": [
+   {
+    "status_code": "51",
+    "date": "2026-11-17 10:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "52",
+    "date": "2026-11-17 10:00:20",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "RETURNING",
+   "statusSince": "2026-11-17T08:00:20Z",
+   "deliveryAttempts": 1,
+   "returnToSender": true,
+   "pickupDeadline": null
+  },
+  "parity": {
+   "fields": [
+    "deliveryAttempts"
+   ],
+   "reason": "VT-212: the legacy service counts every not-at-home scan; the unified service counts scans within 5 minutes as one delivery attempt (ECOM-4127)."
+  }
+ },
+ {
+  "id": "vt212-double-scan-then-delivered",
+  "category": "vt-212",
+  "description": "Double scan, then delivered next day.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900036",
+  "scans": [
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "51",
+    "date": "2026-11-17 11:30:30",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "70",
+    "date": "2026-11-18 12:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "DELIVERED",
+   "statusSince": "2026-11-18T10:00:00Z",
+   "deliveryAttempts": 1,
+   "returnToSender": false,
+   "pickupDeadline": null
+  },
+  "parity": {
+   "fields": [
+    "deliveryAttempts"
+   ],
+   "reason": "VT-212: the legacy service counts every not-at-home scan; the unified service counts scans within 5 minutes as one delivery attempt (ECOM-4127)."
+  }
+ },
+ {
+  "id": "history-duplicate-upload",
+  "category": "history",
+  "description": "The same scan uploaded twice is shown once.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900037",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2026-11-16 13:40:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-16 19:05:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-16 19:05:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AT_HUB",
+   "statusSince": "2026-11-16T17:05:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "10",
+    "20"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "history-duplicate-differs-only-in-country",
+  "category": "history",
+  "description": "Dedup key is code, date and terminal: a re-upload with another country is still one scan.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900038",
+  "scans": [
+   {
+    "status_code": "20",
+    "date": "2026-11-16 19:05:00",
+    "terminal": "Rīga",
+    "country": "LV"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-16 19:05:00",
+    "terminal": "Rīga",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AT_HUB",
+   "statusSince": "2026-11-16T17:05:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "20"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "history-same-time-other-terminal",
+  "category": "history",
+  "description": "Same code and time at two terminals: both shown.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900039",
+  "scans": [
+   {
+    "status_code": "20",
+    "date": "2026-11-16 19:05:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-16 19:05:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AT_HUB",
+   "statusSince": "2026-11-16T17:05:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "20",
+    "20"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "history-same-timestamp-keeps-upload-order",
+  "category": "history",
+  "description": "Two different scans with the same time keep upload order; the last uploaded is the status.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900040",
+  "scans": [
+   {
+    "status_code": "30",
+    "date": "2026-11-16 20:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-16 20:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AT_HUB",
+   "statusSince": "2026-11-16T18:00:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "30",
+    "20"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "history-internal-and-unknown-dropped",
+  "category": "history",
+  "description": "Internal note 99, unknown codes and empty codes are hidden.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900041",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2026-11-16 13:40:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "99",
+    "date": "2026-11-16 14:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "47",
+    "date": "2026-11-16 15:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "",
+    "date": "2026-11-16 16:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "date": "2026-11-16 17:00:00",
+    "terminal": "Vilnius"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-16 19:05:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AT_HUB",
+   "statusSince": "2026-11-16T17:05:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "10",
+    "20"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "history-numeric-status-codes",
+  "category": "history",
+  "description": "Numeric codes are read as text: 51 and 70 are known; 1 is not \"01\" and is dropped.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900042",
+  "scans": [
+   {
+    "status_code": 1,
+    "date": "2026-11-16 09:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": 51,
+    "date": "2026-11-17 11:30:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": 70,
+    "date": "2026-11-18 12:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "DELIVERED",
+   "statusSince": "2026-11-18T10:00:00Z",
+   "deliveryAttempts": 1,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "51",
+    "70"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "history-padded-code-dropped",
+  "category": "history",
+  "description": "A code with spaces is not a known code and is dropped.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900043",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2026-11-16 13:40:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": " 70",
+    "date": "2026-11-16 18:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "COLLECTED",
+   "statusSince": "2026-11-16T11:40:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "10"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "history-missing-terminal-and-country",
+  "category": "history",
+  "description": "Missing or null terminal and country show as empty.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900044",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2026-11-16 13:40:00"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-16 19:05:00",
+    "terminal": null,
+    "country": null
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AT_HUB",
+   "statusSince": "2026-11-16T17:05:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "10",
+    "20"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "history-unicode-terminals",
+  "category": "history",
+  "description": "Baltic terminal names pass through unchanged.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900045",
+  "scans": [
+   {
+    "status_code": "20",
+    "date": "2026-11-16 19:05:00",
+    "terminal": "Klaipėda",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-16 20:00:00",
+    "terminal": "Liepāja",
+    "country": "LV"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-17 06:00:00",
+    "terminal": "Pärnu",
+    "country": "EE"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AT_HUB",
+   "statusSince": "2026-11-17T04:00:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "20",
+    "30",
+    "20"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "history-late-upload-before-delivery",
+  "category": "history",
+  "description": "An earlier scan uploaded after the delivery does not change the delivered status.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900046",
+  "scans": [
+   {
+    "status_code": "70",
+    "date": "2026-11-18 12:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "50",
+    "date": "2026-11-18 08:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "DELIVERED",
+   "statusSince": "2026-11-18T10:00:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "50",
+    "70"
+   ]
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "history-long",
+  "category": "history",
+  "description": "A parcel with 57 scans over a month (budget: answer within the latency limit).",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900047",
+  "scans": [
+   {
+    "status_code": "20",
+    "date": "2026-11-01 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-01 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-02 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-02 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-03 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-03 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-04 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-04 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-05 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-05 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-06 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-06 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-07 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-07 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-08 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-08 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-09 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-09 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-10 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-10 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-11 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-11 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-12 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-12 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-13 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-13 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-14 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-14 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-15 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-15 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-16 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-16 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-17 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-17 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-18 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-18 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-19 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-19 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-20 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-20 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-21 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-21 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-22 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-22 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-23 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-23 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-24 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-24 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-25 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-25 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-26 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-26 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-27 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-27 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "20",
+    "date": "2026-11-28 06:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "30",
+    "date": "2026-11-28 20:00:00",
+    "terminal": "Kaunas",
+    "country": "LT"
+   },
+   {
+    "status_code": "70",
+    "date": "2026-11-29 12:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "DELIVERED",
+   "statusSince": "2026-11-29T10:00:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "invalid-empty-scans",
+  "category": "invalid",
+  "description": "No scans: 400.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900048",
+  "scans": [],
+  "expect": {
+   "http": 400
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "invalid-only-hidden-scans",
+  "category": "invalid",
+  "description": "Only internal and unknown scans: nothing to show, 400.",
+  "network": "VENIPAK",
+  "pack_no": "V10000E0900049",
+  "scans": [
+   {
+    "status_code": "99",
+    "date": "2026-11-16 14:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   },
+   {
+    "status_code": "47",
+    "date": "2026-11-16 15:00:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 400
+  },
+  "parity": "identical"
+ },
+ {
+  "id": "network-lowercase-path",
+  "category": "network",
+  "description": "The network in the path is case-insensitive.",
+  "network": "venipak",
+  "pack_no": "V10000E0900050",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2026-11-16 09:12:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "COLLECTED",
+   "statusSince": "2026-11-16T07:12:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null
+  },
+  "parity": "skip"
+ },
+ {
+  "id": "network-unknown",
+  "category": "network",
+  "description": "A network without a scan feed: 422.",
+  "network": "POSTNORD",
+  "pack_no": "V10000E0900051",
+  "scans": [
+   {
+    "status_code": "10",
+    "date": "2026-11-16 09:12:00",
+    "terminal": "Vilnius",
+    "country": "LT"
+   }
+  ],
+  "expect": {
+   "http": 422
+  },
+  "parity": "skip"
+ },
+ {
+  "id": "dhl-two-attempts-no-return",
+  "category": "dhl",
+  "description": "DHL parcels keep their own promise: no return after 2 attempts.",
+  "network": "DHL",
+  "pack_no": "JJD000390007882301",
+  "scans": [
+   {
+    "eventCode": "NH",
+    "timestamp": "2026-11-17T10:00:00Z",
+    "facility": "Berlin",
+    "country": "DE"
+   },
+   {
+    "eventCode": "NH",
+    "timestamp": "2026-11-18T10:00:00Z",
+    "facility": "Berlin",
+    "country": "DE"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "DELIVERY_ATTEMPTED",
+   "statusSince": "2026-11-18T10:00:00Z",
+   "deliveryAttempts": 2,
+   "returnToSender": false,
+   "pickupDeadline": null
+  },
+  "parity": "skip"
+ },
+ {
+  "id": "dhl-three-attempts-return",
+  "category": "dhl",
+  "description": "DHL parcels return after the 3rd attempt.",
+  "network": "DHL",
+  "pack_no": "JJD000390007882302",
+  "scans": [
+   {
+    "eventCode": "NH",
+    "timestamp": "2026-11-17T10:00:00Z",
+    "facility": "Berlin",
+    "country": "DE"
+   },
+   {
+    "eventCode": "NH",
+    "timestamp": "2026-11-18T10:00:00Z",
+    "facility": "Berlin",
+    "country": "DE"
+   },
+   {
+    "eventCode": "NH",
+    "timestamp": "2026-11-19T10:00:00Z",
+    "facility": "Berlin",
+    "country": "DE"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "RETURNING",
+   "statusSince": "2026-11-19T10:00:00Z",
+   "deliveryAttempts": 3,
+   "returnToSender": true,
+   "pickupDeadline": null
+  },
+  "parity": "skip"
+ },
+ {
+  "id": "dhl-locker-7-days-to-the-minute",
+  "category": "dhl",
+  "description": "DHL locker hold is 7 days to the minute.",
+  "network": "DHL",
+  "pack_no": "JJD000390007882303",
+  "scans": [
+   {
+    "eventCode": "LK",
+    "timestamp": "2026-11-17T10:15:00Z",
+    "facility": "Packstation 101",
+    "country": "DE"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AVAILABLE_FOR_PICKUP",
+   "statusSince": "2026-11-17T10:15:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": "2026-11-24T10:15:00Z"
+  },
+  "parity": "skip"
+ },
+ {
+  "id": "dhl-duplicate-event-shown-once",
+  "category": "dhl",
+  "description": "An identical DHL event sent twice is shown once.",
+  "network": "DHL",
+  "pack_no": "JJD000390007882304",
+  "scans": [
+   {
+    "eventCode": "AR",
+    "timestamp": "2026-11-16T17:05:00Z",
+    "facility": "Leipzig",
+    "country": "DE"
+   },
+   {
+    "eventCode": "AR",
+    "timestamp": "2026-11-16T17:05:00Z",
+    "facility": "Leipzig",
+    "country": "DE"
+   }
+  ],
+  "expect": {
+   "http": 200,
+   "status": "AT_HUB",
+   "statusSince": "2026-11-16T17:05:00Z",
+   "deliveryAttempts": 0,
+   "returnToSender": false,
+   "pickupDeadline": null,
+   "eventCodes": [
+    "AR"
+   ]
+  },
+  "parity": "skip"
+ },
+ {
+  "id": "dhl-unknown-code-rejected",
+  "category": "dhl",
+  "description": "An unknown DHL event code is rejected: 400.",
+  "network": "DHL",
+  "pack_no": "JJD000390007882305",
+  "scans": [
+   {
+    "eventCode": "??",
+    "timestamp": "2026-11-16T09:12:00Z"
+   }
+  ],
+  "expect": {
+   "http": 400
+  },
+  "parity": "skip"
+ }
+]
