@@ -98,6 +98,19 @@ class VenipakLabelRulesTest {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "1050, LV-RIX-03",
+            "1050.0, LV-RIX-03",
+            "1.05e3, LV-RIX-03",
+            "1050.5, LV-MAN-00",
+    })
+    void postcodeSentAsJsonNumberIsReadAsItsDigits(String json, String route) throws Exception {
+        ObjectNode request = request("x", "LV", "courier");
+        request.set("postcode", new ObjectMapper().readTree(json));
+        assertEquals(route, rules.label(PACK_NO, request).routingCode());
+    }
+
     @Test
     void serviceMarks() {
         assertEquals("K", rules.label(PACK_NO, request("LT-44280", "LT", "courier")).productCode());

@@ -2,6 +2,7 @@ package com.dhl.ecommerce.label.routing;
 
 import com.dhl.ecommerce.label.model.Label;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -67,7 +68,13 @@ class VenipakLabelRules implements LabelRules {
         if (!value.isValueNode() || value.isNull() || value.asText().isEmpty()) {
             throw new IllegalArgumentException(field + " is required");
         }
-        return value.asText();
+        return value.isNumber() ? numberText(value.decimalValue()) : value.asText();
+    }
+
+    /** A whole number reads the same however the JSON writes it: 1050, 1050.0 and 1.05e3 are all "1050". */
+    private static String numberText(BigDecimal number) {
+        BigDecimal stripped = number.stripTrailingZeros();
+        return stripped.scale() <= 0 ? stripped.toBigInteger().toString() : stripped.toPlainString();
     }
 
     /** One of 12 tours per depot, by the last two digits of the postcode. */
