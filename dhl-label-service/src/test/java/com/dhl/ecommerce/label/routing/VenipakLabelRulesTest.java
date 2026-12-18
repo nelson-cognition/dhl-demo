@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.dhl.ecommerce.label.model.Label;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -84,6 +85,17 @@ class VenipakLabelRulesTest {
     void postcodeWithSpaceIsRoutedLikeOneWithDash(String withSpace, String withDash, String country) {
         assertEquals(label(withDash, country), label(withSpace, country));
         assertEquals(false, "MAN".equals(label(withSpace, country).depot()));
+    }
+
+    @Test
+    void tourIsPrintedInAsciiDigitsInAnyLocale() {
+        Locale before = Locale.getDefault();
+        Locale.setDefault(Locale.forLanguageTag("ar-SA-u-nu-arab"));
+        try {
+            assertEquals("LT-KUN-09", label("LT-44280", "LT").routingCode());
+        } finally {
+            Locale.setDefault(before);
+        }
     }
 
     @Test

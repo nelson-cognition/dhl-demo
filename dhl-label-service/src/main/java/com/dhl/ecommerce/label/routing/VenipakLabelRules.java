@@ -2,6 +2,7 @@ package com.dhl.ecommerce.label.routing;
 
 import com.dhl.ecommerce.label.model.Label;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -72,7 +73,7 @@ class VenipakLabelRules implements LabelRules {
     /** One of 12 tours per depot, by the last two digits of the postcode. */
     private static String tour(String postcode) {
         int lastTwo = Integer.parseInt(postcode.substring(postcode.length() - 2));
-        return String.format("%02d", lastTwo % TOURS_PER_DEPOT + 1);
+        return String.format(Locale.ROOT, "%02d", lastTwo % TOURS_PER_DEPOT + 1);
     }
 
     /** Mod 10 with weights 3 1 3 1 ... from the right; letters are skipped. */
