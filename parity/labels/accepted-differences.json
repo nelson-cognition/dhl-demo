@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "id": "VL-33",
+    "reason": "The postcode uses a space after its country prefix. Perl only removes dash prefixes and sends these labels to manual sorting (MAN, tour 00). Java removes the space prefix and uses the same depot and tour as for the dash form.",
+    "fields": ["depot", "routingCode"],
+    "records": ["V10561E0700058", "V10539E0700203", "V10455E0700344", "V10743E0700419", "V10560E0700481"]
+  }
+]
